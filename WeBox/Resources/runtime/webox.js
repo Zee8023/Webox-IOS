@@ -1,6 +1,11 @@
 // WeBox Script 1.0 native host. Site algorithms never belong in this file.
 (function(){
  const backend=Widget;
+ // api 1.2 引入了 filters 选项的 home 声明和 req.surface（首页 / 浏览页区分）。
+ // 1.3 及以上还要求原生侧的 category / imageDecoder / browserSession 等能力，
+ // 本宿主未实现，因此只声明到 1.2。
+ const API_12=['1.2'];
+ const API_SUPPORTED=['1.0','1.1','1.2'];
  const sync=(method,params)=>backend.callSync(method,params||{});
  const asyncCall=(method,params)=>backend.callAsync(method,params||{});
  const assert={ok(v,message){if(!v)throw Error(message||'脚本数据格式无效');},equal(a,b,message){if(a!==b)throw Error(message||'脚本字段不匹配');},notEqual(a,b,message){if(a===b)throw Error(message||'脚本字段冲突');}};
@@ -39,7 +44,7 @@ function fields(fs,{filter=false,allowHttp=true}={}){
   if(own(f,'maxLength'))assert.ok(Number.isInteger(f.maxLength)&&f.maxLength>0&&f.maxLength<=8192);
   if(f.type==='select'){
    assert.ok(Array.isArray(f.options)&&f.options.length>0&&f.options.length<=500);unique(f.options.map(o=>o.value));
-   for(const o of f.options){keys(o,['label','value']);text(o.label,80);text(o.value,1024,true);}
+   for(const o of f.options){keys(o,['label','value','home']);text(o.label,80);text(o.value,1024,true);if(own(o,'home')){assert.ok(API_12.includes(source?.api),'home 声明需要 api 1.2 或更高');assert.equal(typeof o.home,'boolean');}}
   }
   if(f.type==='number'){
    for(const k of ['min','max','step'])if(own(f,k))assert.ok(typeof f[k]==='number'&&Number.isFinite(f[k]));
@@ -66,7 +71,7 @@ function inputs(fs,supplied={},options={}){
 function manifest(s){
  s=Object.assign({allowHttp:true},s);
  keys(s,['api','id','name','version','settings','filters','list','detail','play','search','cache','requires','media','icon','allowHttp']);
- assert.ok(['1.0','1.1'].includes(s.api),'此脚本需要更新的 WeBox 原生接口');assert.ok(/^[A-Za-z0-9][A-Za-z0-9._-]{0,119}$/.test(s.id));text(s.name,80);assert.ok(/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(s.version));
+ assert.ok(API_SUPPORTED.includes(s.api),'此脚本需要更新的 WeBox 原生接口');assert.ok(/^[A-Za-z0-9][A-Za-z0-9._-]{0,119}$/.test(s.id));text(s.name,80);assert.ok(/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(s.version));
  for(const k of ['list','detail','play'])assert.equal(typeof s[k],'function');
  for(const k of ['filters','search'])if(own(s,k))assert.equal(typeof s[k],'function');
  if(own(s,'allowHttp'))assert.equal(typeof s.allowHttp,'boolean');
@@ -178,11 +183,13 @@ async function browse(p,search){
  const c=context(),all=search?definitions.filter(f=>f.searchable):definitions;
  const selected=typed(all,p),number=Number(p.__wb_page||1);assert.ok(Number.isInteger(number)&&number>0);
  const query=String(p.keyword||'').trim();if(search && (!query||query.length>200))fail('INVALID_RESPONSE','请输入有效搜索词');
- const key=JSON.stringify([search,selected,query,settings]);
+ // api 1.2 起脚本可以区分「首页」与「浏览页」两种列表请求。
+ const surface=p.__wb_surface==='home'?'home':'browse';
+ const key=JSON.stringify([search,selected,query,settings,surface]);
  let chain=chains.get(key);if(number===1||!chain){chain=new Map([[1,null]]);if(chains.size>=32)chains.delete(chains.keys().next().value);chains.set(key,chain);}
  if(!chain.has(number))fail('INVALID_RESPONSE','分页状态已失效，请刷新列表');
  const cursor=chain.get(number);if(number>1&&cursor===null)return {items:[],hasMore:false};
- const req=freeze({filters:clone(selected),cursor,limit:30,refresh:invocationRefresh,...(search?{query}:{})});
+ const req=freeze({filters:clone(selected),cursor,limit:30,refresh:invocationRefresh,...(search?{query}:{}),...(API_12.includes(source.api)?{surface}:{})});
  const result=await (search?source.search:source.list)(c,req);
  const previous=new Set(Array.from(chain.entries()).filter(([n,v])=>n<=number&&v!==null).map(([n,v])=>v));
  page(result,previous,source.allowHttp);chain.set(number+1,result.nextCursor);
