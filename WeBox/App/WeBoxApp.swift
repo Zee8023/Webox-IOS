@@ -18,6 +18,7 @@ struct WeBoxApp: App {
     init() {
         Store.shared.removeExpired()
         Log.shared.info("WeBox iOS 启动，协议版本 \(ScriptEngine.protocolVersion)")
+        BundledSources.installIfNeeded()
     }
 
     var body: some Scene {

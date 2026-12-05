@@ -24,16 +24,22 @@ enum ScriptError: LocalizedError {
 }
 
 enum ScriptAssets {
+    /// Subdirectories searched, in order. `bundled` holds the content sources that
+    /// ship with the app; `runtime` holds the shared JavaScript host.
+    private static let subdirectories = ["runtime", "bundled", nil] as [String?]
+
     static func text(_ name: String) -> String? {
         let bundle = Bundle.main
-        let candidates: [URL?] = [
-            bundle.url(forResource: name, withExtension: nil, subdirectory: "runtime"),
-            bundle.url(forResource: name, withExtension: nil),
-            bundle.url(forResource: (name as NSString).deletingPathExtension,
-                       withExtension: (name as NSString).pathExtension, subdirectory: "runtime")
-        ]
-        for case let url? in candidates {
-            if let text = try? String(contentsOf: url, encoding: .utf8) { return text }
+        let base = (name as NSString).deletingPathExtension
+        let ext = (name as NSString).pathExtension
+        for subdirectory in subdirectories {
+            let candidates: [URL?] = [
+                bundle.url(forResource: name, withExtension: nil, subdirectory: subdirectory),
+                bundle.url(forResource: base, withExtension: ext, subdirectory: subdirectory)
+            ]
+            for case let url? in candidates {
+                if let text = try? String(contentsOf: url, encoding: .utf8) { return text }
+            }
         }
         return nil
     }

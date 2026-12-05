@@ -41,6 +41,8 @@
 		F423D164074D90537A71904E /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F45458BF663B2296C74A8986 /* SettingsView.swift */; };
 		37A980102235924C00670D9A /* SourceManagement.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFC01EF5285A43F2008AF5E4 /* SourceManagement.swift */; };
 		C0A11B01E5F00000000000B2 /* Compat.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A11B01E5F00000000000A1 /* Compat.swift */; };
+		9DB9896B821A86ACDBB02C64 /* BundledSources.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEC7F6168E839CAE80784BF3 /* BundledSources.swift */; };
+		17E2E5B1CE0CB7F436B1AA3D /* bundled in Resources */ = {isa = PBXBuildFile; fileRef = 418D11D9B919FD043E0F182B /* bundled */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -79,6 +81,8 @@
 		EFC01EF5285A43F2008AF5E4 /* SourceManagement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SourceManagement.swift"; sourceTree = "<group>"; };
 		84337AD8D27FCD69AF2C4FC2 /* WeBox.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = WeBox.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		C0A11B01E5F00000000000A1 /* Compat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Compat.swift"; sourceTree = "<group>"; };
+		EEC7F6168E839CAE80784BF3 /* BundledSources.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BundledSources.swift; sourceTree = "<group>"; };
+		418D11D9B919FD043E0F182B /* bundled */ = {isa = PBXFileReference; lastKnownFileType = folder; path = bundled; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -184,6 +188,7 @@
 				B958FFE3153DE783DB0D0C37 = {
 					isa = PBXGroup;
 					children = (
+						418D11D9B919FD043E0F182B /* bundled */,
 						95E3AF8667D9E4E8B1EEBA03 /* runtime */,
 					);
 					path = Resources;
@@ -216,6 +221,7 @@
 					children = (
 						02158815D5B24105F656FA66 /* Providers.swift */,
 						FB0C3E8FC05AEAACE8BF9445 /* SourceManager.swift */,
+						EEC7F6168E839CAE80784BF3 /* BundledSources.swift */,
 					);
 					path = Sources;
 					sourceTree = "<group>";
@@ -311,6 +317,7 @@
 				B750B93F06AA1571BE3275D7,
 				D4AC374F5E6BA2E75BDC6DFC,
 				9677E54148B0F651ACC1821A,
+				17E2E5B1CE0CB7F436B1AA3D,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -348,6 +355,7 @@
 				F423D164074D90537A71904E,
 				37A980102235924C00670D9A,
 				C0A11B01E5F00000000000B2,
+				9DB9896B821A86ACDBB02C64,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
