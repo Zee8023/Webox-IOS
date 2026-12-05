@@ -89,8 +89,11 @@ struct DownloadsView: View {
             .background(Theme.background)
             .navigationTitle("下载")
             .toolbar {
-                if !downloads.records.isEmpty {
-                    ToolbarItem(placement: .navigationBarTrailing) {
+                // The condition lives inside the item, not around it: an `if`
+                // directly in the toolbar builder is ambiguous once the
+                // deployment target drops to iOS 15.
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    if !downloads.records.isEmpty {
                         Menu {
                             Button("删除已完成") { downloads.removeAll(completedOnly: true) }
                             Button("全部删除", role: .destructive) { downloads.removeAll(completedOnly: false) }
