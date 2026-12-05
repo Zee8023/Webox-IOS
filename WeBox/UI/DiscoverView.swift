@@ -7,16 +7,6 @@
 
 import SwiftUI
 
-struct BrowseRoute: Hashable {
-    var sourceID: String
-    var moduleID: String
-}
-
-struct DetailRoute: Hashable {
-    var item: MediaItem
-    var sourceID: String
-}
-
 struct DiscoverView: View {
     @EnvironmentObject private var library: Library
     @EnvironmentObject private var settings: AppSettings
@@ -60,16 +50,6 @@ struct DiscoverView: View {
         }
         .navigationTitle("发现")
         .background(Theme.background)
-        .navigationDestination(for: BrowseRoute.self) { route in
-            if let source = library.source(id: route.sourceID) {
-                BrowseView(source: source, moduleID: route.moduleID)
-            }
-        }
-        .navigationDestination(for: DetailRoute.self) { route in
-            if let source = library.source(id: route.sourceID) {
-                DetailView(source: source, item: route.item)
-            }
-        }
         .sheet(isPresented: $showSearch) { SearchView() }
         .sheet(isPresented: $showImport) { ImportSourceView() }
         .sheet(isPresented: $showSourceSettings) {
@@ -169,16 +149,20 @@ struct DiscoverView: View {
                 } else {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 104), spacing: 10)], spacing: 10) {
                         ForEach(modules) { module in
-                            NavigationLink(value: BrowseRoute(sourceID: metadata.id, moduleID: module.id)) {
-                                VStack(alignment: .leading, spacing: 6) {
-                                    Text(module.title).font(.system(size: 13, weight: .semibold)).lineLimit(2)
-                                    Text("浏览").font(.system(size: 11)).foregroundStyle(.secondary)
+                            if let browseSource = library.source(id: metadata.id) {
+                                NavigationLink {
+                                    BrowseView(source: browseSource, moduleID: module.id)
+                                } label: {
+                                    VStack(alignment: .leading, spacing: 6) {
+                                        Text(module.title).font(.system(size: 13, weight: .semibold)).lineLimit(2)
+                                        Text("浏览").font(.system(size: 11)).foregroundStyle(.secondary)
+                                    }
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .padding(12)
+                                    .background(Theme.card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                                 }
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .padding(12)
-                                .background(Theme.card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                .buttonStyle(.plain)
                             }
-                            .buttonStyle(.plain)
                         }
                     }
                 }
@@ -199,7 +183,9 @@ struct DiscoverView: View {
                     HStack(spacing: 10) {
                         ForEach(library.browseHistory.prefix(10)) { entry in
                             if let source = library.source(id: entry.sourceID) {
-                                NavigationLink(value: DetailRoute(item: entry.item, sourceID: source.id)) {
+                                NavigationLink {
+                                    DetailView(source: source, item: entry.item)
+                                } label: {
                                     PosterCard(item: entry.item).frame(width: 96)
                                 }
                                 .buttonStyle(.plain)
@@ -220,7 +206,9 @@ struct DiscoverView: View {
                     HStack(spacing: 10) {
                         ForEach(library.favorites.prefix(10)) { entry in
                             if let source = library.source(id: entry.sourceID) {
-                                NavigationLink(value: DetailRoute(item: entry.item, sourceID: source.id)) {
+                                NavigationLink {
+                                    DetailView(source: source, item: entry.item)
+                                } label: {
                                     PosterCard(item: entry.item).frame(width: 96)
                                 }
                                 .buttonStyle(.plain)

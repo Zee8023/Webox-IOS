@@ -92,7 +92,6 @@ struct PlayerScreen: View {
                 }
             }
             .statusBarHidden(!model.controlsVisible)
-            .persistentSystemOverlays(.hidden)
         }
         .background(Color.black)
         .task { await model.start() }
@@ -321,7 +320,7 @@ struct PlayerScreen: View {
     // MARK: - Sheets
 
     private var episodesSheet: some View {
-        NavigationStack {
+        StackNavigation {
             List {
                 ForEach(Array(model.episodes.enumerated()), id: \.offset) { index, episode in
                     Button {
@@ -339,13 +338,12 @@ struct PlayerScreen: View {
             }
             .navigationTitle("选集")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("完成") { showEpisodes = false } } }
+            .toolbar { ToolbarItem(placement: .navigationBarTrailing) { Button("完成") { showEpisodes = false } } }
         }
-        .presentationDetents([.medium, .large])
     }
 
     private var streamsSheet: some View {
-        NavigationStack {
+        StackNavigation {
             List {
                 ForEach(Array(model.streams.enumerated()), id: \.offset) { index, stream in
                     Button {
@@ -366,9 +364,8 @@ struct PlayerScreen: View {
             }
             .navigationTitle("选择播放线路")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("完成") { showStreams = false } } }
+            .toolbar { ToolbarItem(placement: .navigationBarTrailing) { Button("完成") { showStreams = false } } }
         }
-        .presentationDetents([.medium])
     }
 }
 
@@ -475,7 +472,7 @@ struct PlayerOptionsSheet: View {
     private let speeds: [Double] = [0.5, 0.75, 1.0, 1.25, 1.5, 2.0]
 
     var body: some View {
-        NavigationStack {
+        StackNavigation {
             List {
                 Section("播放速度") {
                     ForEach(speeds, id: \.self) { speed in
@@ -504,15 +501,14 @@ struct PlayerOptionsSheet: View {
                     }
                 }
                 Section {
-                    LabeledContent("播放引擎", value: AppSettings.shared.values.defaultEngine.title)
-                    LabeledContent("线路", value: model.currentStream?.name ?? "默认")
-                    LabeledContent("格式", value: model.currentStream?.effectiveMIME ?? "自动识别")
+                    LabeledValue("播放引擎", value: AppSettings.shared.values.defaultEngine.title)
+                    LabeledValue("线路", value: model.currentStream?.name ?? "默认")
+                    LabeledValue("格式", value: model.currentStream?.effectiveMIME ?? "自动识别")
                 }
             }
             .navigationTitle("播放设置")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("完成") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .navigationBarTrailing) { Button("完成") { dismiss() } } }
         }
-        .presentationDetents([.medium, .large])
     }
 }

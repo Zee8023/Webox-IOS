@@ -302,7 +302,7 @@ struct DownloadSelectionView: View {
     @State private var message: String?
 
     var body: some View {
-        NavigationStack {
+        StackNavigation {
             List {
                 Section {
                     ForEach(episodes) { episode in
@@ -328,12 +328,12 @@ struct DownloadSelectionView: View {
             .navigationTitle("下载选集")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItem(placement: .navigationBarLeading) {
                     Button(selected.count == episodes.count ? "取消全选" : "全选") {
                         selected = selected.count == episodes.count ? [] : Set(episodes.map { $0.link ?? $0.id })
                     }
                 }
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .navigationBarTrailing) {
                     Button(busy ? "正在加入…" : "下载") { Task { await enqueue() } }
                         .disabled(selected.isEmpty || busy)
                 }

@@ -228,25 +228,3 @@ struct ParamForm: View {
         )
     }
 }
-
-// MARK: - Grid
-
-struct PosterGrid: View {
-    let items: [MediaItem]
-    var columns: Int
-
-    private var gridColumns: [GridItem] {
-        Array(repeating: GridItem(.flexible(), spacing: 10), count: max(2, min(columns, 6)))
-    }
-
-    var body: some View {
-        LazyVGrid(columns: gridColumns, spacing: 14) {
-            ForEach(items) { item in
-                NavigationLink(value: item) {
-                    PosterCard(item: item)
-                }
-                .buttonStyle(.plain)
-            }
-        }
-    }
-}

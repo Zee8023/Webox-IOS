@@ -10,7 +10,7 @@ struct RootView: View {
 
     var body: some View {
         TabView(selection: $selection) {
-            NavigationStack {
+            StackNavigation {
                 DiscoverView()
             }
             .tabItem { Label("发现", systemImage: "sparkles.tv") }

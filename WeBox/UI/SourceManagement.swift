@@ -51,7 +51,7 @@ struct SourceListView: View {
         }
         .navigationTitle("管理内容源")
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItem(placement: .navigationBarTrailing) {
                 Button { showImport = true } label: { Image(systemName: "plus") }
             }
         }
@@ -93,7 +93,7 @@ struct ImportSourceView: View {
     @State private var success = false
 
     var body: some View {
-        NavigationStack {
+        StackNavigation {
             Form {
                 Picker("导入方式", selection: $mode) {
                     ForEach(Mode.allCases) { mode in Text(mode.title).tag(mode) }
@@ -134,8 +134,8 @@ struct ImportSourceView: View {
             .navigationTitle("导入内容源")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) { Button("取消") { dismiss() } }
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .navigationBarLeading) { Button("取消") { dismiss() } }
+                ToolbarItem(placement: .navigationBarTrailing) {
                     Button(busy ? "正在导入…" : "导入") { Task { await performImport() } }
                         .disabled(busy)
                 }
@@ -217,11 +217,11 @@ struct SourceSettingsView: View {
     var body: some View {
         Form {
             Section {
-                LabeledContent("名称", value: current.displayName)
-                LabeledContent("类型", value: current.kind.title)
-                LabeledContent("版本", value: current.version)
+                LabeledValue("名称", value: current.displayName)
+                LabeledValue("类型", value: current.kind.title)
+                LabeledValue("版本", value: current.version)
                 if let url = current.sourceURL {
-                    LabeledContent("来源", value: url).lineLimit(1)
+                    LabeledValue("来源", value: url).lineLimit(1)
                 }
             }
 

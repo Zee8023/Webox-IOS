@@ -196,7 +196,9 @@ struct BrowseView: View {
                 } else {
                     LazyVGrid(columns: columns, spacing: 14) {
                         ForEach(model.items) { item in
-                            NavigationLink(value: DetailRoute(item: item, sourceID: model.source.id)) {
+                            NavigationLink {
+                                DetailView(source: model.source, item: item)
+                            } label: {
                                 PosterCard(item: item)
                             }
                             .buttonStyle(.plain)

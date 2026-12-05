@@ -60,7 +60,7 @@ struct SearchView: View {
     @State private var text = ""
 
     var body: some View {
-        NavigationStack {
+        StackNavigation {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     HStack(spacing: 8) {
@@ -117,7 +117,9 @@ struct SearchView: View {
                             ScrollView(.horizontal, showsIndicators: false) {
                                 HStack(spacing: 10) {
                                     ForEach(section.items) { item in
-                                        NavigationLink(value: DetailRoute(item: item, sourceID: section.source.id)) {
+                                        NavigationLink {
+                                            DetailView(source: section.source, item: item)
+                                        } label: {
                                             PosterCard(item: item).frame(width: 104)
                                         }
                                         .buttonStyle(.plain)
@@ -141,13 +143,8 @@ struct SearchView: View {
             .background(Theme.background)
             .navigationTitle("搜索")
             .navigationBarTitleDisplayMode(.inline)
-            .navigationDestination(for: DetailRoute.self) { route in
-                if let source = library.source(id: route.sourceID) {
-                    DetailView(source: source, item: route.item)
-                }
-            }
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) { Button("完成") { dismiss() } }
+                ToolbarItem(placement: .navigationBarTrailing) { Button("完成") { dismiss() } }
             }
         }
     }

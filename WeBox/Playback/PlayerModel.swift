@@ -376,18 +376,33 @@ enum SystemVolume {
 
 @MainActor
 enum OrientationLock {
-    static func landscape() {
-        guard let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene else { return }
-        scene.requestGeometryUpdate(.iOS(interfaceOrientations: .landscapeRight))
-    }
+    static func landscape() { request(.landscapeRight) }
 
-    static func portrait() {
-        guard let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene else { return }
-        scene.requestGeometryUpdate(.iOS(interfaceOrientations: .portrait))
-    }
+    static func portrait() { request(.portrait) }
 
-    static func all() {
-        guard let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene else { return }
-        scene.requestGeometryUpdate(.iOS(interfaceOrientations: .allButUpsideDown))
+    /// `UIWindowScene.requestGeometryUpdate(_:)` is iOS 16, so it sits behind an
+    /// availability check and stays weakly linked while the deployment target is
+    /// 15.4. iOS 15 falls back to the `UIDevice` orientation key, which is the
+    /// only rotation API that version exposes.
+    private static func request(_ orientation: UIInterfaceOrientation) {
+        if #available(iOS 16.0, *),
+           let scene = UIApplication.shared.connectedScenes
+            .compactMap({ $0 as? UIWindowScene }).first {
+            scene.requestGeometryUpdate(.iOS(interfaceOrientations: orientation.mask))
+            return
+        }
+        UIDevice.current.setValue(orientation.rawValue, forKey: "orientation")
+        UIViewController.attemptRotationToDeviceOrientation()
+    }
+}
+
+extension UIInterfaceOrientation {
+    var mask: UIInterfaceOrientationMask {
+        switch self {
+        case .landscapeLeft: return .landscapeLeft
+        case .landscapeRight: return .landscapeRight
+        case .portraitUpsideDown: return .portraitUpsideDown
+        default: return .portrait
+        }
     }
 }

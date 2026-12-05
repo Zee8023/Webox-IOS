@@ -21,13 +21,13 @@ struct SettingsView: View {
     @State private var showCacheCleared = false
 
     var body: some View {
-        NavigationStack {
+        StackNavigation {
             Form {
                 Section("内容与来源") {
                     NavigationLink {
                         SourceListView()
                     } label: {
-                        LabeledContent("管理内容源", value: "\(library.sources.count)")
+                        LabeledValue("管理内容源", value: "\(library.sources.count)")
                     }
                     Button { showImport = true } label: {
                         Label("导入内容源", systemImage: "square.and.arrow.down")
@@ -35,7 +35,7 @@ struct SettingsView: View {
                     NavigationLink {
                         LogView()
                     } label: {
-                        LabeledContent("诊断日志", value: "\(Log.shared.lines.count) 条")
+                        LabeledValue("诊断日志", value: "\(Log.shared.lines.count) 条")
                     }
                 }
 
@@ -66,19 +66,19 @@ struct SettingsView: View {
                     }
                     Toggle("优先使用设备解码器", isOn: $settings.values.preferHardwareDecode)
                     Stepper(value: $settings.values.bufferSeconds, in: 5...120, step: 5) {
-                        LabeledContent("视频缓冲时长", value: "\(settings.values.bufferSeconds) 秒")
+                        LabeledValue("视频缓冲时长", value: "\(settings.values.bufferSeconds) 秒")
                     }
                     Stepper(value: $settings.values.bufferMegabytes, in: 16...1024, step: 16) {
-                        LabeledContent("视频缓冲大小", value: "\(settings.values.bufferMegabytes) MB")
+                        LabeledValue("视频缓冲大小", value: "\(settings.values.bufferMegabytes) MB")
                     }
                 }
 
                 Section("播放器与手势") {
                     Stepper(value: $settings.values.seekForward, in: 5...120, step: 5) {
-                        LabeledContent("快进时间", value: "\(settings.values.seekForward) 秒")
+                        LabeledValue("快进时间", value: "\(settings.values.seekForward) 秒")
                     }
                     Stepper(value: $settings.values.seekBackward, in: 5...120, step: 5) {
-                        LabeledContent("回退时间", value: "\(settings.values.seekBackward) 秒")
+                        LabeledValue("回退时间", value: "\(settings.values.seekBackward) 秒")
                     }
                     Picker("长按倍速", selection: $settings.values.longPressSpeed) {
                         ForEach([1.5, 2.0, 3.0], id: \.self) { speed in
@@ -121,10 +121,10 @@ struct SettingsView: View {
 
                 Section("接口缓存与存储") {
                     Stepper(value: $settings.values.apiCacheMinutes, in: 0...120, step: 5) {
-                        LabeledContent("接口缓存时效", value: settings.values.apiCacheMinutes == 0 ? "不缓存" : "\(settings.values.apiCacheMinutes) 分钟")
+                        LabeledValue("接口缓存时效", value: settings.values.apiCacheMinutes == 0 ? "不缓存" : "\(settings.values.apiCacheMinutes) 分钟")
                     }
                     Stepper(value: $settings.values.imageCacheMegabytes, in: 50...2048, step: 50) {
-                        LabeledContent("图片缓存", value: "\(settings.values.imageCacheMegabytes) MB")
+                        LabeledValue("图片缓存", value: "\(settings.values.imageCacheMegabytes) MB")
                     }
                     Button("清除图片缓存") {
                         ImageCache.shared.clear()
@@ -135,13 +135,13 @@ struct SettingsView: View {
                         Store.shared.removeExpired()
                         alertMessage = "接口缓存已清理"
                     }
-                    LabeledContent("下载任务", value: "\(downloads.records.count)")
-                    LabeledContent("已用空间", value: ByteCountFormatter.string(fromByteCount: Files.directorySize(Files.downloadsDirectory), countStyle: .file))
+                    LabeledValue("下载任务", value: "\(downloads.records.count)")
+                    LabeledValue("已用空间", value: ByteCountFormatter.string(fromByteCount: Files.directorySize(Files.downloadsDirectory), countStyle: .file))
                 }
 
                 Section("数据备份与恢复") {
                     if let backupURL {
-                        ShareLink(item: backupURL) { Label("导出备份（WeBox-backup.json）", systemImage: "square.and.arrow.up") }
+                        ShareButton(url: backupURL) { Label("导出备份（WeBox-backup.json）", systemImage: "square.and.arrow.up") }
                     } else {
                         Button("导出备份") { exportBackup() }
                     }
@@ -149,9 +149,9 @@ struct SettingsView: View {
                 }
 
                 Section("关于") {
-                    LabeledContent("当前版本", value: "0.1.64 (iOS)")
+                    LabeledValue("当前版本", value: "0.1.64 (iOS)")
                     NavigationLink("开源许可") { LicensesView() }
-                    LabeledContent("构建于", value: "WeBox iOS")
+                    LabeledValue("构建于", value: "WeBox iOS")
                 }
             }
             .navigationTitle("设置")
@@ -222,8 +222,8 @@ struct LogView: View {
         .navigationTitle("诊断日志")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItemGroup(placement: .topBarTrailing) {
-                ShareLink(item: Log.shared.exportURL) { Image(systemName: "square.and.arrow.up") }
+            ToolbarItemGroup(placement: .navigationBarTrailing) {
+                ShareButton(url: Log.shared.exportURL) { Image(systemName: "square.and.arrow.up") }
                 Button(role: .destructive) { Log.shared.clear() } label: { Image(systemName: "trash") }
             }
         }

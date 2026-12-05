@@ -26,7 +26,7 @@ Android 端的内核是 **QuickJS + 一组共享 JS 运行时**（`runtime/widge
 
 ## 构建
 
-需要 Xcode 15 或更新版本（iOS 16.0+），无任何第三方依赖。
+需要 Xcode 15 或更新版本，部署目标 iOS 15.4+，无任何第三方依赖。
 
 ```bash
 open WeBox.xcodeproj

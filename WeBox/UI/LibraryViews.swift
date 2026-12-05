@@ -11,7 +11,7 @@ struct FavoritesView: View {
     @EnvironmentObject private var library: Library
 
     var body: some View {
-        NavigationStack {
+        StackNavigation {
             Group {
                 if library.favorites.isEmpty {
                     EmptyStateView(icon: "heart",
@@ -22,7 +22,9 @@ struct FavoritesView: View {
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 12)], spacing: 16) {
                             ForEach(library.favorites) { entry in
                                 if let source = library.source(id: entry.sourceID) {
-                                    NavigationLink(value: DetailRoute(item: entry.item, sourceID: source.id)) {
+                                    NavigationLink {
+                                        DetailView(source: source, item: entry.item)
+                                    } label: {
                                         VStack(alignment: .leading, spacing: 6) {
                                             RemoteImage(urlString: entry.item.poster)
                                                 .aspectRatio(2.0 / 3.0, contentMode: .fit)
@@ -46,11 +48,6 @@ struct FavoritesView: View {
             }
             .background(Theme.background)
             .navigationTitle("收藏 · \(library.favorites.count)")
-            .navigationDestination(for: DetailRoute.self) { route in
-                if let source = library.source(id: route.sourceID) {
-                    DetailView(source: source, item: route.item)
-                }
-            }
         }
     }
 }
@@ -60,7 +57,7 @@ struct DownloadsView: View {
     @State private var playback: PlaybackRequest?
 
     var body: some View {
-        NavigationStack {
+        StackNavigation {
             Group {
                 if downloads.records.isEmpty {
                     EmptyStateView(icon: "arrow.down.circle",
@@ -93,7 +90,7 @@ struct DownloadsView: View {
             .navigationTitle("下载")
             .toolbar {
                 if !downloads.records.isEmpty {
-                    ToolbarItem(placement: .topBarTrailing) {
+                    ToolbarItem(placement: .navigationBarTrailing) {
                         Menu {
                             Button("删除已完成") { downloads.removeAll(completedOnly: true) }
                             Button("全部删除", role: .destructive) { downloads.removeAll(completedOnly: false) }
